@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carnet — WhatsApp Ledger for Merchants</title>
+  <meta name="description" content="Carnet is a WhatsApp-first ledger for merchants in Guinea—track debts, repayments, and generate daily reports." />
+  <meta name="theme-color" content="#0B0B14" />
+
+  <style>
+    :root{
+      --bg:#0B0B14;
+      --panel:#121226;
+      --panel2:#0F0F21;
+      --text:#F4F5FA;
+      --muted:#B7B9D3;
+      --line:rgba(255,255,255,.10);
+      --brand:#7C5CFF;
+      --brand2:#18D3C3;
+      --warning:#FFB020;
+      --shadow: 0 18px 45px rgba(0,0,0,.35);
+      --radius:18px;
+      --radius2:24px;
+      --max:1100px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; background: var(--bg); }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: var(--bg);
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+
+    /* Fixed background layer to keep the dark theme consistent while scrolling */
+    .bgLayer{
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      background:
+        radial-gradient(900px 500px at 70% 10%, rgba(124,92,255,.25), transparent 60%),
+        radial-gradient(700px 380px at 15% 15%, rgba(24,211,195,.18), transparent 55%),
+        radial-gradient(800px 420px at 50% 90%, rgba(124,92,255,.10), transparent 60%),
+        var(--bg);
+    }
+
+    a{ color:inherit; text-decoration:none; }
+
+    .container{ max-width:var(--max); margin:0 auto; padding:24px; }
+
+    /* Top bar */
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:16px 0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:36px; height:36px;
+      border-radius:12px;
+      background:
+        linear-gradient(135deg, rgba(124,92,255,1), rgba(24,211,195,1));
+      box-shadow: 0 10px 30px rgba(124,92,255,.25);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute;
+      inset:-30px;
+      background: radial-gradient(circle at 35% 40%, rgba(255,255,255,.45), transparent 55%);
+      transform: rotate(12deg);
+    }
+    .nav{
+      display:flex;
+      gap:14px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .nav a{ opacity:.9; }
+    .nav a:hover{ opacity:1; color:var(--text); }
+
+    .ctaRow{ display:flex; gap:10px; align-items:center; }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      padding:7px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(8px);
+    }
+    .dot{ width:7px; height:7px; border-radius:99px; background:var(--brand2); box-shadow:0 0 0 4px rgba(24,211,195,.12); }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:11px 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      font-weight:700;
+      font-size:14px;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); }
+    .btnPrimary{
+      border-color: rgba(124,92,255,.35);
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.60));
+      box-shadow: 0 18px 50px rgba(124,92,255,.25);
+    }
+    .btnPrimary:hover{ background: linear-gradient(135deg, rgba(124,92,255,1), rgba(124,92,255,.70)); }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+      padding:26px 0 10px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .hero{ grid-template-columns: 1fr; }
+      .nav{ display:none; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,18,38,.92), rgba(12,12,26,.86));
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+    }
+
+    .heroLeft{
+      padding:28px;
+      position:relative;
+      overflow:hidden;
+    }
+    .heroLeft:before{
+      content:"";
+      position:absolute;
+      width:520px;
+      height:520px;
+      right:-240px;
+      top:-220px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(124,92,255,.35), transparent 60%);
+      filter: blur(2px);
+    }
+
+    h1{
+      margin:0;
+      font-size:48px;
+      line-height:1.05;
+      letter-spacing:-.8px;
+    }
+    @media (max-width: 520px){ h1{ font-size:38px; } }
+
+    .sub{
+      margin:14px 0 0;
+      color:var(--muted);
+      font-size:16px;
+      max-width: 54ch;
+    }
+
+    .heroActions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+
+    .metrics{
+      margin-top:20px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 520px){ .metrics{ grid-template-columns: 1fr; } }
+
+    .metric{
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(12,12,22,.55);
+    }
+    .metric b{ display:block; font-size:13px; }
+    .metric span{ display:block; color:var(--muted); font-size:12px; margin-top:4px; }
+
+    /* Right mock */
+    .heroRight{ padding:22px; display:flex; flex-direction:column; gap:12px; }
+    .phone{
+      flex:1;
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(15,15,33,.9), rgba(10,10,20,.9));
+      overflow:hidden;
+      position:relative;
+      padding:14px;
+    }
+    .phoneTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      color:var(--muted);
+      font-size:12px;
+      padding:4px 4px 10px;
+    }
+    .chat{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:6px;
+    }
+    .bubble{
+      max-width: 90%;
+      padding:10px 12px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      font-size:13px;
+    }
+    .bubble.me{ margin-left:auto; background: rgba(124,92,255,.16); border-color: rgba(124,92,255,.22); }
+    .bubble.bot{ background: rgba(24,211,195,.10); border-color: rgba(24,211,195,.18); }
+    code{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; }
+
+    /* Sections */
+    section{ margin-top:18px; }
+    .sectionGrid{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+    @media (max-width: 920px){ .sectionGrid{ grid-template-columns: 1fr; } }
+
+    .panel{ padding:18px; border-radius: var(--radius); border:1px solid var(--line); background: rgba(18,18,38,.55); }
+    .panel h3{ margin:0; font-size:16px; letter-spacing:-.2px; }
+    .panel p{ margin:8px 0 0; color:var(--muted); font-size:14px; }
+    .list{ margin:10px 0 0; padding-left:18px; color:var(--muted); }
+    .list li{ margin:6px 0; }
+
+    .banner{
+      padding:18px;
+      border-radius: var(--radius2);
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(124,92,255,.14), rgba(24,211,195,.10));
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .banner strong{ font-size:16px; }
+    .banner span{ color:var(--muted); font-size:14px; display:block; margin-top:4px; }
+
+    /* Form */
+    .formCard{ padding:18px; margin-top:12px; }
+    form{ margin:0; }
+    .formGrid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 720px){ .formGrid{ grid-template-columns: 1fr; } }
+    .field{ display:flex; flex-direction:column; gap:6px; }
+    .label{ font-size:12px; color:var(--muted); font-weight:800; letter-spacing:.2px; }
+    .input, .textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(12,12,22,.55);
+      color:var(--text);
+      outline:none;
+    }
+    .input::placeholder, .textarea::placeholder{ color: rgba(183,185,211,.75); }
+    .input:focus, .textarea:focus{
+      border-color: rgba(124,92,255,.45);
+      box-shadow: 0 0 0 4px rgba(124,92,255,.12);
+    }
+    .textarea{ min-height: 96px; resize: vertical; }
+    .formActions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+    .help{ margin-top:10px; color:var(--muted); font-size:12px; }
+    .notice{
+      margin-top:12px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(24,211,195,.22);
+      background: rgba(24,211,195,.10);
+      color:var(--text);
+      font-size:13px;
+      white-space: pre-wrap;
+    }
+
+    footer{
+      margin:26px 0 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-size:13px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top:16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bgLayer" aria-hidden="true"></div>
+  <div class="container">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          Carnet
+          <div style="font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.1px;">WhatsApp Ledger for Merchants</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#what">What it does</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+
+      <div class="ctaRow">
+        <div class="pill"><span class="dot"></span> Pilot running</div>
+        <a class="btn btnPrimary" href="#contact">Request access</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="card heroLeft">
+        <div class="pill" style="display:inline-flex; margin-bottom:14px;">
+          Built for informal commerce in Guinea
+        </div>
+        <h1>Track debts and repayments in seconds — inside WhatsApp.</h1>
+        <p class="sub">
+          Carnet is a WhatsApp-first ledger for merchants. Record sales, debts, and repayments using short commands,
+          get instant balance checks per customer, and generate daily “bilan” reports.
+        </p>
+
+        <div class="heroActions">
+          <a class="btn btnPrimary" href="#contact">Get pilot access</a>
+          <a class="btn" href="#how">See how it works</a>
+        </div>
+
+        <div class="metrics" aria-label="Key benefits">
+          <div class="metric"><b>Low friction</b><span>No app install. Works on basic WhatsApp usage.</span></div>
+          <div class="metric"><b>Instant recall</b><span>Check any customer’s debt in one message.</span></div>
+          <div class="metric"><b>Daily reporting</b><span>Generate a clean daily summary (“bilan”).</span></div>
+        </div>
+      </div>
+
+      <div class="card heroRight">
+        <div class="pill" style="justify-content:space-between;">
+          <span>Live command examples</span>
+          <span style="color:var(--warning); font-weight:700;">Beta</span>
+        </div>
+        <div class="phone" aria-label="WhatsApp chat mock">
+          <div class="phoneTop">
+            <span>WhatsApp</span>
+            <span>Online</span>
+          </div>
+          <div class="chat">
+            <div class="bubble me"><code>D Aissatou</code></div>
+            <div class="bubble bot">Aissatou — current debt: <b>GNF 250,000</b></div>
+
+            <div class="bubble me"><code>X</code></div>
+            <div class="bubble bot">Last entry undone.</div>
+
+            <div class="bubble me"><code>BILAN</code></div>
+            <div class="bubble bot">Daily report generated. Reply <b>PDF</b> to receive it.</div>
+          </div>
+        </div>
+        <div class="panel" style="margin:0;">
+          <h3>Built for speed</h3>
+          <p>Near-instant replies so merchants don’t break flow at the counter.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="what">
+      <div class="sectionGrid">
+        <div class="panel">
+          <h3>Record transactions</h3>
+          <p>Log sales, debts, and repayments using short, familiar messages.</p>
+        </div>
+        <div class="panel">
+          <h3>Debt lookup</h3>
+          <p>Use <code>D &lt;name&gt;</code> to fetch a customer’s current balance instantly.</p>
+        </div>
+        <div class="panel">
+          <h3>Reports</h3>
+          <p>Generate daily “bilan” summaries and per-customer PDFs to share or archive.</p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:18px; margin-top:12px;">
+        <div class="sectionGrid" style="grid-template-columns: 1.2fr .8fr; align-items:start;">
+          <div class="panel" style="border:none; background:transparent; padding:0;">
+            <h3>Why Carnet exists</h3>
+            <p>
+              Most merchants already track debts in notebooks or memory—until it breaks under pressure.
+              Carnet digitizes the same workflow without forcing spreadsheets, apps, or heavy data entry.
+            </p>
+            <ul class="list">
+              <li>Short commands. No training overhead.</li>
+              <li>Designed for markets: fast, low bandwidth, durable.</li>
+              <li>Prevents common mistakes (phantom debt, overpayment, missing history).</li>
+            </ul>
+          </div>
+          <div class="panel" style="background: rgba(255,255,255,.04);">
+            <h3>Core commands</h3>
+            <p style="margin-top:10px;">
+              <code>D &lt;name&gt;</code> — show debt<br />
+              <code>X</code> — undo last action
+            </p>
+            <p style="margin-top:10px;">More commands exist in the bot help menu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="banner">
+        <div>
+          <strong>How it works</strong>
+          <span>Message Carnet on WhatsApp. Carnet replies instantly and updates your ledger.</span>
+        </div>
+        <a class="btn btnPrimary" href="#contact">Start the pilot</a>
+      </div>
+
+      <div class="sectionGrid" style="margin-top:12px;">
+        <div class="panel">
+          <h3>1) Onboard</h3>
+          <p>Set your shop name and a simple PIN (or skip during early pilot).</p>
+        </div>
+        <div class="panel">
+          <h3>2) Operate</h3>
+          <p>Record debts and repayments as they happen—without leaving WhatsApp.</p>
+        </div>
+        <div class="panel">
+          <h3>3) Close the day</h3>
+          <p>Generate a daily report and share it as PDF when needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="card" style="padding:20px;">
+        <div class="sectionGrid" style="grid-template-columns: 1fr 1fr;">
+          <div class="panel" style="border:none; background:transparent; padding:0;">
+            <h3>Privacy & data use</h3>
+            <p>
+              Carnet stores the minimum information needed to operate: your merchant profile, ledger events,
+              and report history. We do not sell user data.
+            </p>
+            <ul class="list">
+              <li>Access is restricted to service operations.</li>
+              <li>Data deletion requests supported during pilot.</li>
+              <li>Security posture: hashed PINs, controlled infrastructure access.</li>
+            </ul>
+          </div>
+          <div class="panel" style="background: rgba(255,255,255,.04);">
+            <h3>Operational note</h3>
+            <p style="margin-top:10px;">
+              This is a pilot deployment. The endpoint and infrastructure will be upgraded for full market launch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="banner">
+        <div>
+          <strong>Get access</strong>
+          <span>Share a WhatsApp number and shop name. We’ll add you to the pilot.</span>
+        </div>
+        <a class="btn btnPrimary" href="#accessForm">Open the form</a>
+      </div>
+
+      <div class="card formCard">
+        <form id="accessForm" autocomplete="on">
+          <div class="formGrid">
+            <div class="field">
+              <label class="label" for="shop_name">Shop name</label>
+              <input class="input" id="shop_name" name="shop_name" placeholder="e.g., Kouma Boutique" required />
+            </div>
+            <div class="field">
+              <label class="label" for="whatsapp">WhatsApp number</label>
+              <input class="input" id="whatsapp" name="whatsapp" placeholder="e.g., +224 6XX XX XX XX" inputmode="tel" required />
+            </div>
+            <div class="field">
+              <label class="label" for="market">City / market (optional)</label>
+              <input class="input" id="market" name="market" placeholder="e.g., Conakry — Madina" />
+            </div>
+            <div class="field">
+              <label class="label" for="note">Notes (optional)</label>
+              <input class="input" id="note" name="note" placeholder="e.g., I sell phones and accessories" />
+            </div>
+          </div>
+
+          <div class="formActions">
+            <button class="btn btnPrimary" type="submit">Submit request</button>
+            <button class="btn" type="button" id="copyRequest" disabled>Copy request</button>
+            <button class="btn" type="button" id="openWhatsApp" disabled>Open WhatsApp</button>
+          </div>
+
+          <div class="help">We only use this information to onboard you for the pilot. No spam.</div>
+          <div class="notice" id="formStatus" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      <div>© <span id="year"></span> Carnet. All rights reserved.</div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="#privacy" style="opacity:.9;">Privacy</a>
+        <a href="#what" style="opacity:.9;">Product</a>
+        <a href="#contact" style="opacity:.9;">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      // Footer year
+      const yearEl = document.getElementById('year');
+      if(yearEl){
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // Access form: client-side capture + clipboard (no backend needed for pilot landing page)
+      const form = document.getElementById('accessForm');
+      const statusEl = document.getElementById('formStatus');
+      const copyBtn = document.getElementById('copyRequest');
+      const openBtn = document.getElementById('openWhatsApp');
+
+      let lastMessage = '';
+
+      function setStatus(text){
+        if(!statusEl) return;
+        statusEl.hidden = false;
+        statusEl.textContent = text;
+      }
+
+      async function tryCopy(text){
+        // Clipboard write requires a user gesture in many browsers.
+        try{
+          if(!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return false;
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_err){
+          return false;
+        }
+      }
+
+      // Optional: set this if you want requests to go to a specific WhatsApp number.
+      // Use international format without '+' or spaces, e.g. "2246XXXXXXXX".
+      const ONBOARDING_WHATSAPP_NUMBER = "";
+
+      function buildMessage(values){
+        const shop = (values.shop || '').trim();
+        const whatsapp = (values.whatsapp || '').trim();
+        const market = (values.market || '').trim();
+        const note = (values.note || '').trim();
+
+        return [
+          'Carnet pilot access request',
+          `Shop: ${shop || '-'}`,
+          `WhatsApp: ${whatsapp || '-'}`,
+          `City/Market: ${market || '-'}`,
+          `Notes: ${note || '-'}`
+        ].join('\n');
+      }
+
+      function buildWhatsAppLink(messageText){
+        const text = encodeURIComponent(messageText);
+        if(ONBOARDING_WHATSAPP_NUMBER && ONBOARDING_WHATSAPP_NUMBER.trim().length > 0){
+          // Direct-to-number flow
+          return `https://wa.me/${ONBOARDING_WHATSAPP_NUMBER}?text=${text}`;
+        }
+        // Generic share flow (user picks contact)
+        return `https://wa.me/?text=${text}`;
+      }
+
+      function openWhatsApp(messageText){
+        const url = buildWhatsAppLink(messageText);
+        // Try to open in a new tab/window (may be blocked depending on browser settings)
+        const popup = window.open(url, '_blank', 'noopener,noreferrer');
+        if(!popup){
+          // Fallback: show the URL so the user can click/copy it
+          setStatus('Popup blocked. Open WhatsApp using this link: ' + url + '\n\nOr click "Open WhatsApp" again.');
+        }
+        return url;
+      }
+
+      if(openBtn){
+        openBtn.addEventListener('click', () => {
+          if(!lastMessage) return;
+          openWhatsApp(lastMessage);
+        });
+      }
+
+      if(copyBtn){
+        copyBtn.addEventListener('click', async () => {
+          if(!lastMessage) return;
+          const ok = await tryCopy(lastMessage);
+          if(ok){
+            setStatus('Copied to clipboard. Paste it to us on WhatsApp to get onboarded.');
+          } else {
+            setStatus('Copy failed (browser restriction). Copy this text manually:\n\n' + lastMessage);
+          }
+        });
+      }
+
+      if(form){
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const data = new FormData(form);
+          lastMessage = buildMessage({
+            shop: String(data.get('shop_name') || ''),
+            whatsapp: String(data.get('whatsapp') || ''),
+            market: String(data.get('market') || ''),
+            note: String(data.get('note') || '')
+          });
+
+          const ok = await tryCopy(lastMessage);
+          if(copyBtn) copyBtn.disabled = false;
+
+          setStatus(ok
+            ? 'Request captured. Copied to clipboard. Opening WhatsApp with a pre-filled message…'
+            : 'Request captured. Opening WhatsApp with a pre-filled message… (Clipboard copy may be blocked by your browser)'
+          );
+
+          // Enable buttons for manual actions
+          if(copyBtn) copyBtn.disabled = false;
+          if(openBtn) openBtn.disabled = false;
+
+          // Open WhatsApp immediately (best-effort)
+          openWhatsApp(lastMessage);
+
+          form.reset();
+        });
+      }
+
+      // Minimal tests (run when opened with ?runTests=1)
+      function runTests(){
+        console.group('Carnet landing page tests');
+        try{
+          console.assert(!!document.querySelector('.bgLayer'), 'bgLayer exists');
+          console.assert(!!document.getElementById('accessForm'), 'accessForm exists');
+          console.assert(!!document.getElementById('copyRequest'), 'copyRequest exists');
+          console.assert(!!document.getElementById('openWhatsApp'), 'openWhatsApp exists');
+
+          const sample = buildMessage({ shop: 'Test Shop', whatsapp: '+224600000000', market: 'Conakry', note: 'Phones' });
+          const link = buildWhatsAppLink(sample);
+          console.assert(typeof link === 'string' && link.startsWith('https://wa.me/'), 'wa.me link created');
+          console.assert(link.includes('text='), 'wa.me link has text param');
+          console.assert(sample.includes('Carnet pilot access request'), 'message header');
+          console.assert(sample.includes('Shop: Test Shop'), 'shop line');
+          console.assert(sample.includes('WhatsApp: +224600000000'), 'whatsapp line');
+          console.assert(sample.includes('City/Market: Conakry'), 'market line');
+          console.assert(sample.includes('Notes: Phones'), 'note line');
+          console.assert(sample.split('\n').length >= 5, 'message has multiple lines');
+
+          console.log('All tests completed.');
+        } finally {
+          console.groupEnd();
+        }
+      }
+
+      if(new URLSearchParams(location.search).get('runTests') === '1'){
+        runTests();
+      }
+    })();
+  </script>
+</body>
+</html>
